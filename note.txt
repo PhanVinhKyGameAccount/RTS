@@ -1,0 +1,769 @@
+# KỊCH BẢN MÔ TẢ HỆ THỐNG GAME CHO ĐỘI NGŨ DEVELOPER
+
+## PHẦN 1. TỔNG QUAN VÀ ĐỊNH HƯỚNG GAME
+
+Tôi muốn xây dựng một trò chơi chiến thuật thời gian thực kết hợp mô phỏng quản lý thuộc địa. Game cần có chiều sâu trong việc quản lý từng cá thể, từng công trình, từng nguồn tài nguyên và toàn bộ nền kinh tế.
+
+Về cơ bản, trò chơi sẽ kết hợp hai hướng thiết kế.
+
+Thứ nhất là mô hình mô phỏng của RimWorld. Mỗi cư dân trong game phải có đặc điểm cá nhân, kỹ năng, nhu cầu sinh tồn, sức khỏe, tâm trạng, lịch sinh hoạt và khả năng tự đưa ra quyết định. Người chơi không cần điều khiển mọi hành động nhỏ của từng cư dân. Thay vào đó, người chơi thiết lập công việc, khu vực hoạt động, mức độ ưu tiên và các điều kiện thực hiện. AI sẽ tự xử lý công việc phù hợp.
+
+Thứ hai là mô hình RTS của Age of Empires. Người chơi phải quản lý nền kinh tế, khai thác tài nguyên, xây dựng công trình, phát triển công nghệ, mở rộng lãnh thổ và điều khiển quân đội. Các hoạt động diễn ra liên tục theo thời gian thực.
+
+Tôi muốn hai mô hình này hoạt động trong cùng một thế giới. Một cư dân vừa là một cá thể có nhu cầu và tính cách, vừa là một đơn vị tham gia vào hoạt động kinh tế và quân sự.
+
+Game cần có ba quy mô quản lý.
+
+Quy mô thứ nhất là cấp cá nhân. Người chơi quản lý nhân vật, công việc, trang bị, nhu cầu, sức khỏe và hành vi.
+
+Quy mô thứ hai là cấp thuộc địa. Người chơi quản lý nhà ở, nông nghiệp, sản xuất, kho hàng, công trình, giao thông và quân đội.
+
+Quy mô thứ ba là cấp thế giới. Người chơi quản lý lãnh thổ, các khu định cư, phe phái, thương mại, ngoại giao và những khu vực chưa được khám phá.
+
+Toàn bộ các hệ thống phải liên kết với nhau. Ví dụ, khi người chơi mở rộng nông nghiệp, sản lượng thực phẩm tăng. Khi thực phẩm tăng, thuộc địa có điều kiện tiếp nhận thêm dân cư. Dân số tăng làm nhu cầu nhà ở, lao động và an ninh tăng theo. Vì vậy, việc mở rộng kinh tế phải tạo ra những ảnh hưởng trực tiếp đến các hệ thống khác.
+
+## PHẦN 2. THỜI GIAN VÀ CÁCH ĐIỀU KHIỂN
+
+Game hoạt động theo thời gian thực.
+
+Tuy nhiên, người chơi phải có khả năng tạm dừng thời gian để xây dựng, bố trí công việc và đưa ra quyết định.
+
+Cần có các chế độ thời gian gồm tạm dừng, tốc độ bình thường, tốc độ nhanh và tốc độ rất nhanh.
+
+Khi thời gian chạy, mọi hệ thống phải hoạt động đồng bộ. Cư dân di chuyển, công trình được xây dựng, tài nguyên được khai thác, cây trồng phát triển, động vật di chuyển và các sự kiện được cập nhật.
+
+Khi tạm dừng, hệ thống mô phỏng không được tiếp tục tiêu thụ thời gian. Giao diện vẫn phải cho phép người chơi chọn đơn vị, xem thông tin, lập kế hoạch xây dựng và thay đổi thứ tự công việc.
+
+Đối với điều khiển, cần hỗ trợ hai kiểu.
+
+Kiểu thứ nhất là điều khiển trực tiếp. Người chơi chọn một hoặc nhiều đơn vị, sau đó ra lệnh di chuyển, khai thác, xây dựng, tương tác hoặc thực hiện nhiệm vụ.
+
+Kiểu thứ hai là điều khiển tự động. Người chơi thiết lập công việc và điều kiện hoạt động. AI sẽ tự tìm mục tiêu và thực hiện.
+
+Lệnh trực tiếp phải có mức ưu tiên rõ ràng so với công việc tự động. Tuy nhiên, một số hành động quan trọng như bảo vệ bản thân, xử lý tình trạng sức khỏe khẩn cấp hoặc tránh vật cản phải được AI xử lý theo quy tắc riêng.
+
+## PHẦN 3. HỆ THỐNG BẢN ĐỒ MAP
+
+Đây là một trong những hệ thống nền tảng. Tôi muốn bản đồ được xây dựng theo lưới ô vuông hai chiều.
+
+Mỗi ô bản đồ phải lưu những thông tin cơ bản như vị trí, loại địa hình, độ cao, khả năng di chuyển, khả năng xây dựng, độ màu mỡ, độ ẩm và thông tin vật thể đang chiếm vị trí đó.
+
+Cần phân biệt ba thành phần: Tile, Prop và Entity.
+
+Tile là ô địa hình nền. Nó quyết định đặc điểm mặt đất và những quy tắc cơ bản của vị trí đó.
+
+Prop là vật thể môi trường hoặc vật thể trang trí xuất hiện trên bản đồ. Ví dụ như cây, bụi cây, đá, xác công trình và một số vật thể tự nhiên.
+
+Entity là thực thể có trạng thái và hành vi riêng, ví dụ nhân vật, động vật, công trình, phương tiện và những đối tượng có thể hoạt động độc lập.
+
+Không được gộp ba thành phần này thành một loại đối tượng duy nhất. Việc phân chia rõ giúp hệ thống bản đồ, va chạm, AI và quản lý tài nguyên hoạt động độc lập nhưng vẫn tương tác với nhau.
+
+### 3.1. Các loại địa hình
+
+Game cần có nhiều loại địa hình.
+
+Đầu tiên là đồng bằng. Đây là khu vực tương đối bằng phẳng, thuận lợi cho xây dựng và phát triển nông nghiệp.
+
+Tiếp theo là đồi thấp và đồi cao. Địa hình này cần có sự thay đổi về độ cao, ảnh hưởng đến khả năng xây dựng, tầm nhìn và di chuyển.
+
+Địa hình núi cần có những vùng không thể đi qua, vùng có thể khai thác đá và vùng có tài nguyên khoáng sản.
+
+Địa hình rừng cần chứa nhiều cây, bụi cây và các loại thực vật khác nhau. Mỗi cây phải có thông tin về loại cây, lượng gỗ, tuổi cây và trạng thái phát triển.
+
+Địa hình sông, hồ và biển phải có hệ thống nước riêng. Các ô nước cần xác định loại nước, độ sâu và khả năng di chuyển của từng loại đơn vị.
+
+Ngoài ra cần có đầm lầy, sa mạc, tuyết và những dạng địa hình đặc biệt.
+
+Mỗi loại Terrain phải có các thuộc tính cấu hình được. Không nên viết cứng quy tắc địa hình vào phần xử lý bản đồ. Khi thêm một loại địa hình mới, developer nên chỉ cần tạo dữ liệu định nghĩa tương ứng và bổ sung quy tắc đặc biệt khi cần.
+
+### 3.2. Hệ thống Biome
+
+Biome là hệ thống xác định môi trường sinh thái của một khu vực lớn.
+
+Ví dụ, rừng ôn đới, rừng nhiệt đới, sa mạc, thảo nguyên, đài nguyên và vùng băng giá.
+
+Mỗi Biome phải có một bộ quy tắc riêng.
+
+Bộ quy tắc này bao gồm nhiệt độ trung bình, lượng mưa, độ ẩm, loại đất, các loài cây xuất hiện, động vật sinh sống và tỷ lệ xuất hiện tài nguyên tự nhiên.
+
+Ví dụ, khi tạo một khu vực rừng nhiệt đới, hệ thống phải ưu tiên sinh ra cây nhiệt đới, thực vật phát triển tốt trong môi trường ẩm và những loài động vật phù hợp.
+
+Khi tạo sa mạc, mật độ cây phải giảm, lượng nước khan hiếm và nhiệt độ phải phù hợp với môi trường khô nóng.
+
+Biome không chỉ thay đổi hình ảnh mà còn tác động đến kinh tế và khả năng sinh tồn của thuộc địa.
+
+### 3.3. Hệ thống World Map và Local Map
+
+Tôi muốn bản đồ có hai cấp độ.
+
+World Map là bản đồ tổng thể. Nó được chia thành nhiều khu vực địa lý. Mỗi khu vực lưu thông tin về Biome, địa hình, tài nguyên, chủ sở hữu và các phe phái đang kiểm soát.
+
+Người chơi có thể di chuyển giữa các khu vực, khám phá vùng chưa biết, thiết lập khu định cư, thương mại và tương tác với những phe phái khác.
+
+Local Map là bản đồ chi tiết của một khu vực. Đây là nơi diễn ra hoạt động xây dựng, sản xuất, khai thác, sinh hoạt và chiến đấu.
+
+Khi chuyển từ World Map xuống Local Map, game phải tải đúng thông tin của khu vực tương ứng.
+
+Không nên tạo một bản đồ duy nhất có kích thước quá lớn rồi xử lý toàn bộ mọi đối tượng cùng một lúc. Nên có cơ chế phân vùng bản đồ để giảm tải khi thế giới mở rộng.
+
+### 3.4. Hệ thống tạo bản đồ tự động
+
+Tôi muốn có Map Generator.
+
+Khi tạo một thế giới mới, hệ thống phải sử dụng một Seed để xác định kết quả sinh bản đồ.
+
+Quy trình tạo bản đồ gồm các bước.
+
+Đầu tiên, xác định kích thước bản đồ và Seed.
+
+Tiếp theo, tạo cấu trúc địa hình tổng thể. Hệ thống xác định độ cao, vùng trũng, vùng cao, vị trí sông, hồ và các khu vực đặc biệt.
+
+Sau đó, phân chia Biome dựa trên các thông số môi trường.
+
+Tiếp theo, tạo Terrain bên trong từng Biome.
+
+Sau khi có địa hình, hệ thống mới phân bổ cây cối, đá, tài nguyên, động vật và các vật thể tự nhiên.
+
+Cuối cùng, kiểm tra tính hợp lệ của bản đồ.
+
+Ví dụ, không được để khu vực bắt đầu bị bao vây hoàn toàn bởi địa hình không thể di chuyển. Không được sinh ra tài nguyên bên trong một vị trí không thể tiếp cận nếu thiết kế không cho phép. Không được để một khu vực thiếu hoàn toàn những tài nguyên thiết yếu nếu chế độ chơi yêu cầu khả năng sinh tồn bình thường.
+
+Seed phải được lưu lại để người chơi có thể tạo lại cùng một bản đồ.
+
+## PHẦN 4. HỆ THỐNG PROP VÀ ĐỐI TƯỢNG MÔI TRƯỜNG
+
+Tôi muốn Prop được xây dựng thành một hệ thống độc lập.
+
+Prop là các vật thể nằm trong môi trường bản đồ. Chúng không nhất thiết phải có AI, nhưng phải có thông tin và quy tắc tương tác riêng.
+
+Có thể chia thành năm nhóm chính.
+
+Nhóm thứ nhất là Natural Prop, bao gồm cây, cỏ, bụi cây, hoa, đá và những vật thể tự nhiên khác.
+
+Nhóm thứ hai là Resource Prop, bao gồm mỏ vàng, mỏ đá, mỏ sắt, các loại khoáng sản và nguồn tài nguyên có thể khai thác.
+
+Nhóm thứ ba là Decorative Prop, bao gồm vật trang trí, tàn tích, đá trang trí và những đối tượng chỉ phục vụ mục đích hình ảnh.
+
+Nhóm thứ tư là Interactive Prop, bao gồm các vật thể mà nhân vật có thể tương tác, sử dụng hoặc thay đổi trạng thái.
+
+Nhóm thứ năm là Ruins Prop, bao gồm công trình bỏ hoang, xác kiến trúc và những địa điểm có thể chứa tài nguyên hoặc nội dung đặc biệt.
+
+Mỗi Prop cần có ID duy nhất, tên, loại đối tượng, vị trí, kích thước, hình ảnh, trạng thái và những thuộc tính cần thiết.
+
+Ví dụ, một cây gỗ phải có loại cây, độ tuổi, lượng gỗ còn lại, độ lớn, trạng thái phát triển, sức khỏe và trạng thái bị khai thác.
+
+Khi một nhân vật khai thác cây, lượng tài nguyên trong cây phải giảm theo năng suất lao động. Khi tài nguyên về không, cây phải chuyển sang trạng thái bị đốn hoặc bị phá hủy theo thiết kế.
+
+Một tảng đá trang trí không cần hệ thống khai thác. Trong khi đó, một mỏ đá phải có lượng tài nguyên còn lại và khả năng khai thác.
+
+Phải phân biệt Prop trang trí với Prop có chức năng. Không nên tạo các thuộc tính không cần thiết cho mọi đối tượng.
+
+Các đối tượng cũng phải hỗ trợ thay đổi trạng thái hiển thị. Ví dụ cây trưởng thành, cây bị chặt, cây đang phát triển và cây đã chết phải có hình ảnh tương ứng.
+
+## PHẦN 5. HỆ THỐNG NHÂN VẬT VÀ ĐƠN VỊ
+
+Đây là hệ thống quan trọng nhất của phần mô phỏng thuộc địa.
+
+Tôi muốn mỗi nhân vật là một thực thể có dữ liệu và hành vi riêng.
+
+Mỗi nhân vật phải có ID, tên, tuổi, giới tính trong dữ liệu game, đặc điểm, kỹ năng, sức khỏe, tâm trạng, nhu cầu, trang bị, hành trang và các mối quan hệ xã hội.
+
+### 5.1. Thông tin nhân vật
+
+Khi người chơi chọn một nhân vật, giao diện phải hiển thị hồ sơ cá nhân.
+
+Hồ sơ gồm tên, tuổi, tình trạng sức khỏe, các kỹ năng, đặc điểm tính cách, công việc đang thực hiện, trang bị và những thông tin cần thiết.
+
+Các đặc điểm tính cách phải có tác động đến hành vi hoặc khả năng của nhân vật. Ví dụ, một nhân vật có đặc điểm thích làm việc ngoài trời sẽ có những phản ứng khác với một nhân vật không thích môi trường bên ngoài.
+
+Không nên để Traits chỉ là thông tin trang trí. Mỗi Trait cần có tác động cụ thể và có thể cấu hình.
+
+### 5.2. Hệ thống Skill
+
+Tôi muốn hệ thống kỹ năng chia thành nhiều nhóm.
+
+Nhóm lao động gồm xây dựng, khai thác, trồng trọt, nấu ăn, chế tạo và vận chuyển.
+
+Nhóm chuyên môn gồm y tế, nghiên cứu, giao tiếp và nghệ thuật.
+
+Nhóm chiến đấu gồm chiến đấu tầm xa, cận chiến và những kỹ năng quân sự khác.
+
+Mỗi kỹ năng có cấp độ. Cấp độ cao giúp nhân vật làm việc hiệu quả hơn.
+
+Khi nhân vật thực hiện một công việc, hệ thống phải xác định kỹ năng phù hợp để tính năng suất.
+
+Ví dụ, khi khai thác tài nguyên, game phải dựa vào kỹ năng khai thác, công cụ đang sử dụng, trạng thái sức khỏe và các yếu tố môi trường để xác định tốc độ làm việc.
+
+Kỹ năng cũng phải có cơ chế tăng trưởng thông qua quá trình sử dụng.
+
+Nhân vật thực hiện công việc càng nhiều thì kỹ năng tương ứng càng có cơ hội phát triển. Tốc độ tăng trưởng phải có giới hạn và được cân bằng.
+
+### 5.3. Hệ thống Needs
+
+Mỗi nhân vật cần có nhu cầu sinh tồn.
+
+Các nhu cầu chính gồm thức ăn, nghỉ ngơi, giải trí, giao tiếp, sự thoải mái và điều kiện sinh hoạt.
+
+Mỗi nhu cầu có một giá trị hiện tại và một tốc độ thay đổi theo thời gian.
+
+Ví dụ, nhu cầu thức ăn giảm dần khi nhân vật hoạt động. Khi giá trị xuống thấp, AI phải ưu tiên tìm kiếm thức ăn.
+
+Nhu cầu nghỉ ngơi giảm dần sau thời gian làm việc. Khi nhân vật mệt, hiệu suất lao động phải giảm và AI phải tìm cách nghỉ ngơi.
+
+Nhu cầu giải trí cần được đáp ứng bằng các hoạt động phù hợp như sử dụng thiết bị giải trí, tham gia hoạt động xã hội hoặc các hoạt động được game hỗ trợ.
+
+Nếu nhu cầu không được đáp ứng, tâm trạng nhân vật sẽ bị ảnh hưởng.
+
+Không được để nhân vật có thể làm việc vô hạn mà không chịu tác động từ nhu cầu sinh tồn.
+
+### 5.4. Hệ thống Mood
+
+Mood là trạng thái tinh thần tổng hợp của nhân vật.
+
+Mood phải chịu ảnh hưởng từ nhu cầu, điều kiện phòng ở, môi trường, các mối quan hệ và những sự kiện xảy ra.
+
+Ví dụ, một nhân vật thiếu thức ăn, thiếu ngủ và sống trong một căn phòng không phù hợp sẽ có tâm trạng xấu hơn.
+
+Ngược lại, điều kiện sinh hoạt tốt, quan hệ xã hội tích cực và nhu cầu được đáp ứng sẽ giúp tâm trạng cải thiện.
+
+Mood phải được sử dụng để điều chỉnh hành vi và hiệu suất của nhân vật.
+
+### 5.5. Hệ thống Health
+
+Nhân vật phải có hệ thống sức khỏe độc lập.
+
+Thông tin sức khỏe gồm tình trạng tổng thể, các bộ phận cơ thể khi sử dụng mô hình sức khỏe chi tiết, bệnh tật, chấn thương, tình trạng điều trị và những hiệu ứng đang có.
+
+Mỗi vấn đề sức khỏe phải có điều kiện xuất hiện, thời gian tồn tại, mức độ ảnh hưởng và phương thức điều trị.
+
+Bác sĩ phải có khả năng kiểm tra, chẩn đoán, điều trị và chăm sóc bệnh nhân.
+
+Hệ thống y tế phải kết nối với kho vật tư y tế. Nếu không có đủ vật tư hoặc không có nơi điều trị phù hợp, việc điều trị phải bị hạn chế theo quy tắc.
+
+### 5.6. Hệ thống Inventory
+
+Mỗi nhân vật có hành trang riêng.
+
+Hành trang có thể chứa công cụ, vũ khí, trang bị, vật phẩm tiêu hao và những tài nguyên được phép mang theo.
+
+Mỗi vật phẩm phải có trọng lượng hoặc giới hạn số lượng.
+
+Khi nhân vật thu thập tài nguyên, tài nguyên phải được chuyển vào hành trang hoặc được vận chuyển trực tiếp đến kho theo loại công việc.
+
+Không được để tài nguyên biến mất sau khi khai thác.
+
+Mọi thao tác chuyển đồ phải được ghi nhận rõ ràng.
+
+## PHẦN 6. HỆ THỐNG AI VÀ JOB
+
+Tôi muốn AI là hệ thống điều phối hoạt động của nhân vật.
+
+Không nên tạo một AI riêng biệt hoàn toàn cho từng công việc. Nên xây dựng một Job System dùng chung.
+
+Các loại công việc gồm khai thác, xây dựng, trồng trọt, thu hoạch, nấu ăn, chế tạo, vận chuyển, sửa chữa, nghiên cứu, điều trị và những hoạt động khác.
+
+Mỗi công việc phải có điều kiện để được thực hiện.
+
+Ví dụ, công việc khai thác cần kiểm tra xem tài nguyên có tồn tại hay không, nhân vật có được phép khai thác hay không, có đủ công cụ hay không và vị trí có thể tiếp cận hay không.
+
+Khi công việc được giao, AI thực hiện theo một quy trình thống nhất.
+
+Bước đầu tiên là tìm công việc phù hợp.
+
+Bước thứ hai là kiểm tra điều kiện thực hiện.
+
+Bước thứ ba là chọn mục tiêu.
+
+Bước thứ tư là tìm đường đi.
+
+Bước thứ năm là di chuyển đến vị trí.
+
+Bước thứ sáu là thực hiện hành động.
+
+Bước cuối cùng là cập nhật tài nguyên, trạng thái nhân vật và hoàn thành công việc.
+
+Nếu công việc không thể tiếp tục, AI phải xác định lý do và tìm phương án khác.
+
+Ví dụ, nếu đường đi bị chặn, nhân vật phải tìm đường mới. Nếu nguyên liệu đã hết, công việc phải bị hủy hoặc chuyển sang mục tiêu khác. Nếu nhân vật quá mệt, hệ thống phải cân nhắc tạm dừng công việc để nghỉ ngơi.
+
+### 6.1. Hệ thống Work Priority
+
+Tôi muốn có bảng ưu tiên công việc giống RimWorld.
+
+Mỗi nhân vật có thể thiết lập mức độ ưu tiên từ 1 đến 4, trong đó 1 là cao nhất.
+
+Ví dụ, nhân vật A có ưu tiên nấu ăn cấp 1, vận chuyển cấp 2, xây dựng cấp 3 và khai thác cấp 4.
+
+Khi có nhiều công việc đang chờ, AI phải xét mức độ ưu tiên trước.
+
+Nếu nhiều công việc có cùng ưu tiên, hệ thống có thể sử dụng khoảng cách, thời gian thực hiện, kỹ năng và mức độ khẩn cấp để lựa chọn.
+
+Cần có khả năng bật hoặc tắt từng loại công việc đối với từng nhân vật.
+
+Người chơi cũng phải có khả năng giao lệnh trực tiếp để một nhân vật thực hiện một công việc cụ thể.
+
+### 6.2. Reservation System
+
+Một vấn đề rất quan trọng là nhiều nhân vật không được cùng lúc nhận một công việc hoặc một vật thể mà chỉ một người có thể xử lý.
+
+Do đó cần có Reservation System.
+
+Khi nhân vật A nhận một nhiệm vụ, hệ thống phải đánh dấu mục tiêu đang được A sử dụng.
+
+Nhân vật B sẽ không được nhận cùng mục tiêu đó nếu công việc không cho phép nhiều người cùng tham gia.
+
+Khi A hoàn thành, bỏ nhiệm vụ hoặc không thể tiếp tục, reservation phải được giải phóng.
+
+Cơ chế này giúp tránh tình trạng nhiều nhân vật đi đến cùng một vị trí, chồng công việc hoặc chiếm giữ mục tiêu vô thời hạn.
+
+## PHẦN 7. HỆ THỐNG PATHFINDING VÀ DI CHUYỂN
+
+Tất cả nhân vật và đơn vị phải có khả năng tìm đường trên bản đồ.
+
+Tôi muốn sử dụng hệ thống tìm đường phù hợp với bản đồ Grid.
+
+Mỗi ô phải xác định có thể đi qua hay không, chi phí di chuyển, loại địa hình và vật cản.
+
+Một nhân vật khi nhận lệnh di chuyển phải tìm đường từ vị trí hiện tại đến vị trí mục tiêu.
+
+Hệ thống phải tránh các chướng ngại vật như tường, nước sâu, núi không thể đi qua và những công trình có khả năng chặn đường.
+
+Cần sử dụng thuật toán tìm đường phù hợp, ví dụ A* cho bản đồ dạng lưới.
+
+Đối với bản đồ lớn, cần có cơ chế tối ưu tìm đường. Không nên yêu cầu hàng trăm nhân vật liên tục tính lại toàn bộ đường đi trong mỗi khung hình.
+
+Khi có công trình mới được xây dựng hoặc vật cản mới xuất hiện, đường đi liên quan phải được cập nhật.
+
+Đối với nhiều đơn vị được chọn cùng lúc, phải hỗ trợ di chuyển theo nhóm. Các đơn vị không được tập trung hoàn toàn vào cùng một ô hoặc liên tục va chạm với nhau.
+
+## PHẦN 8. HỆ THỐNG RESOURCE VÀ ECONOMY
+
+Đây là hệ thống kinh tế trung tâm.
+
+Game phải có nhiều loại tài nguyên, được phân loại theo mục đích sử dụng.
+
+Nhóm thực phẩm gồm thịt, rau, ngũ cốc, trái cây và các loại thực phẩm đã chế biến.
+
+Nhóm nguyên liệu tự nhiên gồm gỗ, đá và các loại khoáng sản.
+
+Nhóm nguyên liệu công nghiệp gồm kim loại, linh kiện và những vật liệu chế tạo.
+
+Nhóm vật liệu tiêu dùng gồm vải, da, quần áo và các loại vật phẩm hoàn chỉnh.
+
+Mỗi loại tài nguyên phải có ID, tên, loại, biểu tượng, trọng lượng, giá trị, khả năng xếp chồng và những thuộc tính riêng.
+
+Một tài nguyên có thể tồn tại dưới dạng vật phẩm nằm trên mặt đất, trong hành trang hoặc trong kho.
+
+Khi nhân vật khai thác tài nguyên, lượng tài nguyên trong nguồn phải giảm. Sản phẩm sau khi khai thác phải được tạo thành vật phẩm và chuyển đến vị trí lưu trữ hợp lệ.
+
+### 8.1. Hệ thống Storage
+
+Kho hàng cần có khả năng phân loại vật phẩm.
+
+Người chơi có thể tạo nhiều kho khác nhau.
+
+Ví dụ, một kho chỉ chứa thực phẩm, một kho chỉ chứa vật liệu xây dựng và một kho chỉ chứa sản phẩm công nghiệp.
+
+Mỗi kho phải có giới hạn sức chứa hoặc quy tắc sức chứa dựa trên diện tích và loại vật phẩm.
+
+Hệ thống phải cho phép đặt độ ưu tiên của kho.
+
+Khi có một vật phẩm mới, AI vận chuyển phải tìm kho phù hợp dựa trên loại vật phẩm, khoảng cách, sức chứa và mức ưu tiên.
+
+Nếu kho đầy, AI phải tìm kho thay thế hoặc giữ vật phẩm ở vị trí phù hợp cho đến khi có chỗ trống.
+
+### 8.2. Hệ thống Crafting
+
+Tôi muốn hệ thống sản xuất sử dụng Recipe.
+
+Mỗi Recipe phải có nguyên liệu đầu vào, số lượng sản phẩm đầu ra, thời gian sản xuất, kỹ năng yêu cầu và điều kiện thực hiện.
+
+Ví dụ, để sản xuất một loại thực phẩm, nhân vật cần lấy nguyên liệu từ kho, đưa đến khu chế biến, thực hiện công việc và tạo ra sản phẩm hoàn chỉnh.
+
+Mỗi sản phẩm phải được cập nhật vào kho hoặc đưa đến vị trí lưu trữ tiếp theo.
+
+Hệ thống phải có Production Queue.
+
+Người chơi có thể thiết lập sản xuất một số lượng cố định, sản xuất liên tục hoặc sản xuất khi lượng hàng tồn kho xuống dưới mức quy định.
+
+Ví dụ, người chơi đặt quy tắc duy trì tối thiểu 100 đơn vị thực phẩm. Khi kho xuống thấp hơn mức này, AI phải tự động tạo thêm lệnh sản xuất nếu đủ điều kiện.
+
+### 8.3. Hệ thống Market và Trading
+
+Cần có hệ thống thương mại giữa các phe phái.
+
+Mỗi địa điểm giao dịch phải có danh sách vật phẩm, giá mua, giá bán và lượng hàng tồn kho.
+
+Người chơi có thể bán tài nguyên dư thừa và mua những loại tài nguyên đang thiếu.
+
+Giá trị giao dịch có thể thay đổi theo loại vật phẩm, nguồn cung, nhu cầu và các yếu tố kinh tế của thế giới.
+
+Hệ thống này phải hoạt động riêng với hệ thống kho hàng và có ghi nhận mọi giao dịch.
+
+## PHẦN 9. HỆ THỐNG BUILDING
+
+Tôi muốn xây dựng công trình dựa trên lưới ô vuông.
+
+Mỗi công trình phải có kích thước, diện tích chiếm chỗ, vật liệu cần thiết, thời gian xây dựng, độ bền, chức năng và các điều kiện mở khóa.
+
+Công trình cần được chia thành nhiều nhóm.
+
+Nhóm nhà ở gồm nhà, phòng ngủ và những công trình phục vụ sinh hoạt.
+
+Nhóm kinh tế gồm nhà kho, trang trại, khu khai thác và những công trình hỗ trợ tài nguyên.
+
+Nhóm sản xuất gồm lò rèn, xưởng chế tạo, khu chế biến thực phẩm và các cơ sở công nghiệp.
+
+Nhóm nghiên cứu gồm phòng nghiên cứu và những công trình liên quan đến công nghệ.
+
+Nhóm quân sự gồm doanh trại, công trình huấn luyện và các cơ sở sản xuất quân đội.
+
+Nhóm phòng thủ gồm tường, cổng, tháp và những công trình bảo vệ.
+
+Nhóm tiện ích gồm nguồn điện, hệ thống chiếu sáng, cấp nhiệt, làm mát và các công trình phụ trợ nếu game có những hệ thống này.
+
+### 9.1. Building Placement
+
+Khi người chơi chọn một công trình, hệ thống phải hiển thị bản xem trước tại vị trí con trỏ.
+
+Vùng xem trước cần thể hiện công trình chiếm bao nhiêu ô.
+
+Màu hiển thị phải phân biệt vị trí hợp lệ và không hợp lệ.
+
+Nếu vị trí bị nước, đá, vật thể hoặc công trình khác chiếm dụng, hệ thống phải thông báo lý do không thể xây dựng.
+
+Nếu đủ điều kiện, người chơi xác nhận và tạo một Blueprint.
+
+Blueprint là bản thiết kế chưa hoàn thành.
+
+Sau khi tạo Blueprint, hệ thống kiểm tra vật liệu cần thiết và phát sinh công việc xây dựng.
+
+### 9.2. Construction
+
+Nhân vật có kỹ năng xây dựng sẽ nhận công việc này.
+
+Họ phải tìm vật liệu trong kho, vận chuyển đến vị trí xây dựng và tiến hành hoàn thiện công trình.
+
+Tiến độ xây dựng phải được cập nhật theo thời gian.
+
+Khi đủ nguyên liệu và đạt tiến độ yêu cầu, Blueprint chuyển thành công trình hoàn chỉnh.
+
+Nếu vật liệu thiếu, công trình phải tạm dừng và hiển thị rõ vật liệu còn thiếu.
+
+Nếu công trình bị phá hủy trong quá trình xây dựng, Blueprint phải chuyển sang trạng thái phù hợp.
+
+### 9.3. Room System
+
+Tôi muốn có hệ thống tự nhận diện phòng giống RimWorld.
+
+Khi người chơi tạo tường và cửa, hệ thống phải kiểm tra khu vực có được bao kín hay không.
+
+Nếu khu vực hợp lệ, game xác định nó là một căn phòng.
+
+Căn phòng cần có diện tích, nhiệt độ, độ sạch, mức độ đẹp, loại sàn và các công trình bên trong.
+
+Các chỉ số này ảnh hưởng đến chất lượng sinh hoạt.
+
+Một phòng ngủ có giường phù hợp sẽ đáp ứng nhu cầu nghỉ ngơi. Một phòng y tế có thiết bị và vật tư phù hợp sẽ hỗ trợ điều trị.
+
+### 9.4. Zone System
+
+Ngoài công trình, người chơi phải có khả năng tạo Zone.
+
+Các loại Zone gồm vùng trồng trọt, vùng lưu trữ, vùng hoạt động và vùng hạn chế di chuyển.
+
+Zone trồng trọt xác định khu vực được phép trồng cây.
+
+Zone lưu trữ xác định khu vực nhận vật phẩm.
+
+Allowed Area xác định nơi một nhân vật được phép đi lại.
+
+Mỗi nhân vật có thể được thiết lập khu vực hoạt động riêng.
+
+Không được nhầm Zone với Building. Zone là quy tắc quản lý khu vực, còn Building là đối tượng có cấu trúc và chức năng riêng.
+
+## PHẦN 10. HỆ THỐNG NÔNG NGHIỆP VÀ ĐỘNG VẬT
+
+Nông nghiệp phải là một chu trình sản xuất hoàn chỉnh.
+
+Người chơi chọn một khu vực đất phù hợp và chỉ định loại cây muốn trồng.
+
+Nhân vật có kỹ năng trồng trọt sẽ nhận công việc chuẩn bị đất, gieo hạt, chăm sóc và thu hoạch.
+
+Mỗi cây cần có thời gian sinh trưởng, mức độ phát triển, yêu cầu nhiệt độ, ánh sáng, nước và điều kiện đất.
+
+Nếu điều kiện không phù hợp, cây phát triển chậm hoặc không thể sinh trưởng.
+
+Khi đạt độ trưởng thành, cây chuyển sang trạng thái có thể thu hoạch.
+
+Sản phẩm thu hoạch được chuyển vào kho hoặc sử dụng trong chuỗi sản xuất.
+
+Đối với động vật, mỗi cá thể cần có loài, tuổi, sức khỏe, nhu cầu thức ăn, trạng thái sinh sản và hành vi.
+
+Cần có hệ thống thuần hóa, chăn nuôi, chăm sóc và vận chuyển.
+
+Động vật phải tự tìm thức ăn và có vùng hoạt động phù hợp.
+
+Người chơi có thể thiết lập khu vực chăn nuôi và loại thức ăn được phép sử dụng.
+
+Động vật không được tự ý xuất hiện trong kho hoặc di chuyển xuyên qua vật cản.
+
+## PHẦN 11. HỆ THỐNG TECHNOLOGY VÀ PROGRESSION
+
+Tôi muốn có hệ thống phát triển công nghệ giống AOE.
+
+Công nghệ được chia thành nhiều nhánh.
+
+Nhánh kinh tế tập trung vào khai thác, sản xuất và hiệu suất lao động.
+
+Nhánh nông nghiệp tập trung vào giống cây, kỹ thuật canh tác và bảo quản thực phẩm.
+
+Nhánh xây dựng tập trung vào vật liệu mới, công trình mới và chất lượng kiến trúc.
+
+Nhánh quân sự tập trung vào trang bị, đơn vị và công trình quân sự.
+
+Nhánh khoa học tập trung vào nghiên cứu và mở khóa những hệ thống nâng cao.
+
+Mỗi công nghệ phải có ID, tên, mô tả, chi phí, thời gian nghiên cứu, điều kiện mở khóa và hiệu ứng.
+
+Khi nghiên cứu hoàn thành, hiệu ứng phải được cập nhật vào các hệ thống liên quan.
+
+Ví dụ, một công nghệ nâng cấp nông nghiệp phải ảnh hưởng đến năng suất hoặc quy trình canh tác.
+
+Một công nghệ khai thác phải tác động đến công việc khai thác và loại tài nguyên có thể tiếp cận.
+
+Không được để công nghệ chỉ là một nút mở khóa trên giao diện mà không có tác động thực tế trong gameplay.
+
+Cần hỗ trợ Technology Tree có nhiều nhánh và các công nghệ phụ thuộc lẫn nhau.
+
+## PHẦN 12. HỆ THỐNG QUÂN ĐỘI VÀ CHIẾN ĐẤU
+
+Game cần có hệ thống quân đội riêng nhưng vẫn sử dụng nền tảng Unit và Entity chung.
+
+Các nhóm quân cơ bản gồm bộ binh, cung thủ, kỵ binh, đơn vị hỗ trợ và đơn vị đặc biệt.
+
+Mỗi đơn vị có chỉ số sức khỏe, tốc độ, tầm nhìn, chi phí, trang bị, cấp độ và những khả năng riêng.
+
+Đơn vị quân sự phải được tạo tại công trình phù hợp.
+
+Người chơi có thể chọn từng đơn vị hoặc nhiều đơn vị cùng lúc.
+
+Các lệnh cơ bản gồm di chuyển, giữ vị trí, đi theo, tuần tra, bảo vệ khu vực và thực hiện nhiệm vụ được giao.
+
+Cần có Group Control để người chơi tổ chức quân đội thành các nhóm.
+
+Mỗi nhóm có thể được gán một phím điều khiển hoặc một lệnh quản lý riêng.
+
+Hệ thống chiến đấu phải xử lý việc chọn mục tiêu, kiểm tra tầm hoạt động, thực hiện hành động, tính toán sát thương theo quy tắc game và cập nhật trạng thái sau giao tranh.
+
+Địa hình cũng phải ảnh hưởng đến chiến đấu. Vật cản có thể ngăn tầm nhìn hoặc cản trở di chuyển. Một số công trình có thể cung cấp khả năng bảo vệ.
+
+Cần có hệ thống phòng thủ căn cứ với tường, cổng và công trình bảo vệ.
+
+Khi đơn vị bị loại khỏi trận đấu, trang bị hoặc tài nguyên còn lại phải được xử lý theo quy tắc đã thiết lập.
+
+## PHẦN 13. HỆ THỐNG FACTION VÀ DIPLOMACY
+
+Thế giới phải có nhiều phe phái.
+
+Mỗi phe phái có ID, tên, lãnh thổ, số dân, nguồn tài nguyên, quan hệ với các phe khác và đặc điểm riêng.
+
+Các phe có thể là đồng minh, trung lập hoặc đối địch.
+
+Quan hệ giữa các phe phải thay đổi theo hành động của người chơi và những sự kiện trong thế giới.
+
+Người chơi có thể giao thương, thiết lập quan hệ, trao đổi tài nguyên và thực hiện nhiệm vụ.
+
+Các khu định cư cũng phải có thông tin riêng. Một khu định cư có quy mô, dân số, tài nguyên, công trình và người kiểm soát.
+
+Khi người chơi tiếp cận một khu định cư, hệ thống phải xác định trạng thái quan hệ và những hành động được phép.
+
+Phe phái không nên chỉ là biểu tượng trên bản đồ. Chúng phải có hoạt động kinh tế, sự phát triển và hành vi độc lập theo mức độ mô phỏng mà game hỗ trợ.
+
+## PHẦN 14. HỆ THỐNG EVENT VÀ STORYTELLER
+
+Tôi muốn có một hệ thống điều phối sự kiện tương tự RimWorld.
+
+Hệ thống này phải theo dõi tình trạng của thuộc địa và kích hoạt các sự kiện phù hợp.
+
+Các sự kiện có thể đến từ môi trường, kinh tế, dân cư, quan hệ phe phái và những yếu tố ngẫu nhiên.
+
+Ví dụ, thời tiết xấu có thể gây ảnh hưởng đến nông nghiệp. Một đoàn thương nhân có thể xuất hiện. Một cư dân mới có thể xin gia nhập. Một khu vực có thể phát sinh nhiệm vụ hoặc biến cố.
+
+Sự kiện phải có điều kiện kích hoạt, thời gian, mức độ ảnh hưởng, nội dung thông báo và kết quả.
+
+Cần hỗ trợ nhiều kiểu người điều phối sự kiện.
+
+Một kiểu có xu hướng tăng dần áp lực theo thời gian.
+
+Một kiểu ưu tiên khoảng nghỉ giữa những sự kiện lớn.
+
+Một kiểu sử dụng yếu tố ngẫu nhiên cao hơn.
+
+Tuy nhiên, hệ thống không được kích hoạt sự kiện một cách tùy tiện. Cần kiểm tra khả năng xử lý của thuộc địa và tránh tạo những tình huống không hợp lệ.
+
+## PHẦN 15. HỆ THỐNG THỜI TIẾT VÀ MÔI TRƯỜNG
+
+Thời tiết phải thay đổi theo thời gian.
+
+Game cần có mưa, nắng, tuyết, sương mù và các trạng thái môi trường khác.
+
+Mỗi trạng thái thời tiết phải có thời gian tồn tại và mức độ tác động.
+
+Thời tiết cần kết nối với nhiệt độ, cây trồng, động vật và các hoạt động sản xuất.
+
+Ví dụ, mưa có thể ảnh hưởng đến việc di chuyển hoặc hoạt động ngoài trời. Tuyết có thể làm thay đổi điều kiện địa hình. Nhiệt độ quá cao hoặc quá thấp có thể ảnh hưởng đến sức khỏe của cư dân và sự phát triển của cây trồng.
+
+Cần có hệ thống mùa nếu game hỗ trợ môi trường thay đổi theo chu kỳ dài.
+
+Các thông số môi trường phải dựa trên Biome và thời gian trong thế giới.
+
+## PHẦN 16. GIAO DIỆN VÀ TRẢI NGHIỆM NGƯỜI CHƠI
+
+Giao diện phải giúp người chơi kiểm soát lượng thông tin lớn mà không gây khó khăn.
+
+Màn hình chính cần có thanh tài nguyên, thời gian, tốc độ mô phỏng, thông báo và các nút quản lý quan trọng.
+
+Khi chọn nhân vật, giao diện hiển thị hồ sơ, kỹ năng, nhu cầu, tâm trạng, sức khỏe, hành trang, công việc và các thông tin liên quan.
+
+Khi chọn công trình, giao diện hiển thị tình trạng, tiến độ xây dựng, lượng vật liệu, hàng đợi sản xuất và những chức năng có thể sử dụng.
+
+Khi chọn tài nguyên, giao diện hiển thị loại tài nguyên, số lượng còn lại, trạng thái và những hoạt động có thể thực hiện.
+
+Khi chọn một nhóm đơn vị, giao diện hiển thị số lượng, trạng thái, đội hình và các lệnh chung.
+
+Cần có hệ thống thông báo sự kiện. Thông báo phải cho phép người chơi nhấn vào để di chuyển camera đến vị trí liên quan.
+
+Mini-map phải hiển thị địa hình, công trình, đơn vị, vùng đã khám phá và những thông tin cần thiết.
+
+Cần có lớp hiển thị riêng cho tài nguyên, vùng hoạt động, vùng xây dựng và những thông tin chiến lược.
+
+## PHẦN 17. HỆ THỐNG DỮ LIỆU VÀ KIẾN TRÚC LẬP TRÌNH
+
+Tôi muốn toàn bộ game được thiết kế theo hướng tách dữ liệu khỏi logic.
+
+Mỗi loại đối tượng phải có một định nghĩa dữ liệu riêng.
+
+Ví dụ, một loại cây có dữ liệu về hình ảnh, kích thước, thời gian sinh trưởng, lượng gỗ và điều kiện môi trường.
+
+Một loại nhân vật có dữ liệu về chỉ số cơ bản, kỹ năng, nhu cầu và những hành vi được hỗ trợ.
+
+Một công trình có dữ liệu về diện tích, chi phí, thời gian xây dựng, chức năng và công nghệ yêu cầu.
+
+Khi tạo một đối tượng trong game, hệ thống phải tạo trạng thái runtime dựa trên dữ liệu định nghĩa.
+
+Không nên viết riêng toàn bộ code cho từng loại cây, từng loại công trình hoặc từng loại vật phẩm.
+
+Nên xây dựng các thành phần dùng chung như Position, Health, Inventory, Movement, Workable, Storage, Production và Interaction.
+
+Những thành phần này được kết hợp theo nhu cầu của từng loại đối tượng.
+
+Ví dụ, một cây có Position, Health và Resource. Một nhân vật có Position, Health, Inventory, Movement, Needs, Skills và Workable.
+
+Một công trình có Position, Health, Storage hoặc Production tùy theo chức năng.
+
+Cần có hệ thống ID ổn định để liên kết dữ liệu giữa các hệ thống.
+
+Cần có cơ chế lưu và đọc dữ liệu riêng cho mỗi nhóm đối tượng.
+
+Các hệ thống phải thông báo thay đổi trạng thái thông qua một cơ chế sự kiện hoặc giao tiếp thống nhất. Tránh để tất cả hệ thống phụ thuộc trực tiếp vào nhau.
+
+## PHẦN 18. SAVE VÀ LOAD
+
+Game phải hỗ trợ lưu toàn bộ trạng thái thế giới.
+
+Dữ liệu lưu gồm Seed, bản đồ, địa hình, vật thể, tài nguyên, nhân vật, công trình, kho hàng, công nghệ, phe phái, thời gian và trạng thái những sự kiện đang diễn ra.
+
+Khi tải game, tất cả đối tượng phải trở lại đúng trạng thái trước đó.
+
+Ví dụ, một công trình đang xây dựng dở phải tiếp tục từ tiến độ đã lưu.
+
+Một nhân vật đang thực hiện công việc phải khôi phục trạng thái phù hợp.
+
+Một mỏ đã khai thác một phần phải giữ đúng lượng tài nguyên còn lại.
+
+Không được chỉ lưu vị trí và hình ảnh. Phải lưu cả trạng thái mô phỏng.
+
+Cần có phiên bản dữ liệu Save để hỗ trợ cập nhật cấu trúc khi game phát triển.
+
+## PHẦN 19. HIỆU NĂNG VÀ KHẢ NĂNG MỞ RỘNG
+
+Tôi muốn game hỗ trợ số lượng lớn đơn vị, vật thể và công trình.
+
+Do đó, không được cập nhật mọi đối tượng với tần suất tối đa trong mỗi khung hình.
+
+Cần phân chia các hệ thống theo tần suất xử lý.
+
+Hình ảnh và hoạt ảnh được cập nhật theo khung hình.
+
+AI và công việc được xử lý theo chu kỳ mô phỏng.
+
+Các nhu cầu, môi trường và tài nguyên được cập nhật theo chu kỳ phù hợp.
+
+Những đối tượng ở xa camera hoặc nằm trong khu vực chưa hoạt động có thể được mô phỏng ở mức đơn giản hơn.
+
+Cần có cơ chế chia bản đồ thành Chunk để dễ quản lý và tối ưu.
+
+Pathfinding phải có cơ chế tái sử dụng kết quả khi phù hợp.
+
+Không được tạo quá nhiều yêu cầu tìm đường mới cùng lúc.
+
+Hệ thống dữ liệu cũng phải hạn chế truy cập và tìm kiếm toàn bộ đối tượng khi chỉ cần xử lý một khu vực.
+
+Hiệu năng phải được kiểm tra bằng những bản đồ có mật độ đơn vị, công trình và tài nguyên khác nhau.
+
+## PHẦN 20. TIÊU CHÍ NGHIỆM THU
+
+Một hệ thống chỉ được xem là hoàn thành khi nó hoạt động đúng trong gameplay.
+
+Đối với Map System, cần kiểm tra việc tạo địa hình, vật thể, tài nguyên và Seed. Cùng một Seed phải tái tạo được cùng cấu trúc bản đồ theo quy tắc đã thiết lập.
+
+Đối với Prop System, cần kiểm tra việc xuất hiện, lưu vị trí, thay đổi trạng thái, tương tác và phá hủy.
+
+Đối với Unit System, cần kiểm tra khả năng di chuyển, nhận lệnh, thực hiện công việc, cập nhật nhu cầu và lưu trạng thái.
+
+Đối với Job System, cần kiểm tra ưu tiên công việc, tìm mục tiêu, tránh nhận trùng nhiệm vụ, giải phóng Reservation và xử lý khi công việc thất bại.
+
+Đối với Economy System, cần kiểm tra việc khai thác, vận chuyển, lưu kho, sản xuất, tiêu thụ và trao đổi tài nguyên.
+
+Đối với Building System, cần kiểm tra vị trí xây dựng, kiểm tra vật cản, Blueprint, tiêu thụ nguyên liệu, tiến độ và hoàn thành công trình.
+
+Đối với AI, cần kiểm tra khả năng tự lựa chọn công việc, xử lý tình huống không hợp lệ và thay đổi quyết định khi điều kiện thay đổi.
+
+Đối với Save/Load, phải đảm bảo không mất dữ liệu và không tạo ra trạng thái sai sau khi tải lại.
+
+Cuối cùng, phải có một bản kiểm thử tổng hợp. Trong bản này, người chơi bắt đầu với một nhóm cư dân nhỏ, thu thập tài nguyên, xây nhà, trồng trọt, sản xuất, nghiên cứu công nghệ, phát triển dân số và tổ chức phòng thủ.
+
+Tất cả hệ thống phải hoạt động cùng nhau trong một phiên chơi liên tục.
+
+## PHẦN 21. THỨ TỰ PHÁT TRIỂN
+
+Tôi không muốn đội ngũ developer triển khai tất cả hệ thống cùng lúc.
+
+Giai đoạn đầu tiên cần hoàn thành Grid, Tile, Terrain, Map và Camera.
+
+Giai đoạn thứ hai hoàn thành Prop, Entity, Resource và hệ thống lưu trữ cơ bản.
+
+Giai đoạn thứ ba hoàn thành Unit, Movement, Pathfinding, Selection và Command.
+
+Giai đoạn thứ tư hoàn thành Building Placement, Blueprint và Construction.
+
+Giai đoạn thứ năm hoàn thành Inventory, Gathering, Storage, Crafting và Economy.
+
+Giai đoạn thứ sáu hoàn thành Needs, Skills, Mood, Work Priority và Job AI.
+
+Giai đoạn thứ bảy hoàn thành Farming, Animal, Production và Technology.
+
+Giai đoạn thứ tám hoàn thành Military, Combat, Faction và Diplomacy.
+
+Giai đoạn thứ chín hoàn thành World Map, Biome, Weather, Map Generation và Event System.
+
+Giai đoạn cuối cùng tập trung vào Save/Load, hiệu năng, giao diện, cân bằng và kiểm thử tổng thể.
+
+Mỗi giai đoạn phải có một bản chơi thử được. Không nên xây dựng một hệ thống lớn nhưng chưa thể kiểm tra trong gameplay.
+
+Mục tiêu cuối cùng là tạo ra một thế giới mô phỏng có khả năng tự vận hành. Cư dân phải tự sinh hoạt, làm việc và tương tác. Nền kinh tế phải tự vận hành theo các quy tắc. Công trình phải có chức năng thực tế. Bản đồ phải có môi trường và tài nguyên riêng. Các phe phái phải có hoạt động độc lập.
+
+Người chơi sẽ đóng vai trò quản lý tổng thể. Họ định hướng sự phát triển, phân bổ nguồn lực, thiết lập công việc, điều khiển quân đội và đưa ra những quyết định quan trọng.
+
+Toàn bộ hệ thống phải tạo thành một vòng lặp gameplay thống nhất, trong đó mỗi quyết định của người chơi đều có ảnh hưởng đến sự phát triển của thuộc địa và thế giới.
